@@ -1,0 +1,47 @@
+name: trade-lab
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lab-postgres
+    environment:
+      POSTGRES_DB: tradelab
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+    ports: ["5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d tradelab"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: lab-redis
+    command: >
+      redis-server
+        --requirepass devpass
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --appendonly yes
+        --notify-keyspace-events Ex
+        --slowlog-log-slower-than 10000
+    environment:
+      REDISCLI_AUTH: devpass
+    ports: ["6379:6379"]
+    volumes: ["redisdata:/data"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 5
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: lab-insight
+    ports: ["5540:5540"]
+    volumes: ["insightdata:/data"]
+
+volumes:
+  pgdata:
+  redisdata:
+  insightdata:
