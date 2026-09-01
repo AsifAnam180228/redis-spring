@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ScripController {
 
-    ScripQueryService scripQueryService;
+    private final ScripQueryService scripQueryService;
 
     @GetMapping("/{code}")
     public ResponseEntity<ScripDto> getScrips(@PathVariable String code) {
